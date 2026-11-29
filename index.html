@@ -77,6 +77,17 @@ main{max-width:1140px;margin:auto;padding:clamp(20px,3vw,40px) max(3vw,14px) 60p
 .fbtns{justify-content:flex-end;margin-top:18px}.fhint{text-align:right;margin-top:10px}
 .fend{text-align:center;padding:30px 0}
 @media(max-width:600px){.kpc{grid-template-columns:32px minmax(0,1fr) auto;gap:10px;padding:14px 12px}.kn{width:30px;height:30px;font-size:16px}.kpc.big{grid-template-columns:minmax(0,1fr);padding:22px 18px}.fbtns{justify-content:stretch}.fbtns .btn{flex:1}}
+.bgnote{background:light-dark(#fff4d6,#2e2610);border:1px solid light-dark(#e8b83a,#7a6420);border-radius:12px;padding:12px 16px;font-size:14px;max-width:860px}
+.dtile{text-align:left;background:var(--bg);cursor:pointer;font:inherit;color:inherit;width:100%}
+.ordlist{padding-left:1.6em;margin:14px 0}.ordlist li{border:1.5px dashed var(--line);border-radius:10px;padding:10px 14px;margin:0 0 8px;min-height:44px}.ordlist li.ok{border-style:solid;border-color:var(--ok);background:var(--okbg);font-weight:600}
+.ochip{font-size:15px;padding:10px 16px;min-height:44px}
+.shake{border-color:var(--bad)!important;background:var(--badbg)!important;animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.match{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px}.match>div{display:grid;gap:8px;align-content:start}
+.mt{text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);cursor:pointer;font:inherit;font-size:15px;font-weight:600;min-height:52px}.mt.md{font-weight:400;font-size:14px}
+.mt.sel{border-color:var(--ink);background:var(--card)}.mt.ok{border-color:var(--ok);background:var(--okbg);opacity:.75;cursor:default}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+@media(max-width:600px){.match{grid-template-columns:minmax(0,1fr)}}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--card);color:var(--mut);margin-left:6px;white-space:nowrap}
 .panel{border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:18px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
@@ -143,7 +154,9 @@ textarea{width:100%;min-height:340px;padding:16px;border-radius:12px;border:1.5p
  <a class="t" href="#cards" data-v="cards">Flashcards</a>
  <a class="t" href="#quiz" data-v="quiz">Quiz</a>
  <a class="t" href="#mock" data-v="mock">Mock exam</a>
- <a class="t" href="#assign" data-v="assign">Assignments</a>
+ <a class="t" href="#exams" data-v="exams">Practice exams</a>
+ <a class="t" href="#assign" data-v="assign">Written part</a>
+ <a class="t" href="#drills" data-v="drills">Drills</a>
  <a class="t" href="#mistakes" data-v="mistakes">Mistakes</a>
 </div></nav>
 <main id="app"><p class="mut">Loading your study material…</p></main>
@@ -212,6 +225,7 @@ function prep() {
     t.tf.forEach((m, i) => Q.push({id: t.id + '-t' + i, t: t.id, type: 'tf', q: m[0], o: ['True', 'False'], c: m[1] ? 'True' : 'False', e: m[2]}));
     t.cards.forEach((c, i) => C.push({id: t.id + '-c' + i, t: t.id, f: c[0], b: c[1]}));
   });
+  (B.exams || []).forEach(e => e.mcq.forEach((m, i) => Q.push({id: e.id + '-' + i, t: m.t, type: 'mcq', q: m.q, o: m.o, c: m.o[m.a], e: m.e, old: m.old})));
   Q.forEach(q => QI[q.id] = q);
 }
 const qOf = t => Q.filter(q => q.t === t);
@@ -233,8 +247,8 @@ function route(keep) {
   const h = (location.hash || '#home').slice(1);
   const [v, ...rest] = h.split('-'); const arg = rest.join('-');
   document.querySelectorAll('#nav a.t').forEach(a => a.classList.toggle('on', a.dataset.v === v));
-  if (v !== 'mock' && v !== 'assign') stopTimers();
-  const f = {home, learn, focus, cards, quiz, mock, assign, mistakes}[v] || home;
+  if (v !== 'mock' && v !== 'assign' && v !== 'exams') stopTimers();
+  const f = {home, learn, focus, cards, quiz, mock, exams, assign, drills, mistakes}[v] || home;
   document.querySelectorAll('#nav a.t').forEach(a => { if (v === 'focus' && a.dataset.v === 'learn') a.classList.add('on'); });
   f(arg); if (!keep) window.scrollTo(0, 0);
 }
@@ -323,7 +337,7 @@ function learn(id) {
   const cs = C.filter(c => c.t === id); const r = readCount(t);
   $app.innerHTML = `<p class="sm"><a href="#learn">← All chapters</a></p>
   <h1><span class="ln" style="font-size:inherit;min-width:0;margin-right:.25em">${t.n}</span>${esc(t.title)}</h1>
-  <p class="mut sm">Chapter ${t.n} · Handbook ch. ${esc(t.hb)} · ${t.part === 'Guest' ? 'Guest lecture' : 'Part ' + esc(t.part)} · ${esc(t.date)}</p>
+  ${t.bg ? '<div class="bgnote" style="margin:10px 0">Background research, not from your lecture notes: built from public interviews, articles and company guides. What the speaker said in class is what counts.</div>' : ''}<p class="mut sm">Chapter ${t.n} · Handbook ch. ${esc(t.hb)} · ${t.part === 'Guest' ? 'Guest lecture' : 'Part ' + esc(t.part)} · ${esc(t.date)}</p>
   <div class="focusbox"><div><b>${r === t.summary.length ? 'Chapter understood — test it now' : r ? `${r} of ${t.summary.length} cards done — keep going` : `${t.summary.length} cards · about ${estMin(t)} minutes`}</b><div class="tbar" style="margin-top:8px"><i style="width:${pct(r, t.summary.length)}%"></i></div></div>
   <div class="row">${r === t.summary.length ? `<button class="btn p" data-act="quizTopic" data-arg="${id}">Quiz this chapter</button>` : `<a class="btn p" href="#focus-${id}">${r ? 'Continue' : 'Start'} focus mode</a>`}<button class="btn s" data-act="cardsTopic" data-arg="${id}">Flashcards</button>${r === t.summary.length ? '' : `<button class="btn s" data-act="quizTopic" data-arg="${id}">Quiz</button>`}</div></div>
   <h2 style="margin-top:28px">Key ideas</h2><p class="sm mut">Tick a card once you could explain it to someone else.</p>
@@ -494,7 +508,7 @@ let aTimer = {id: null, left: 0};
 function assign(id) {
   const a = B.assignments.find(x => x.id === id);
   if (!a) {
-    $app.innerHTML = `<h1>Assignments</h1><p class="mut" style="max-width:64ch">Practice for the 90-minute written part: apply the course frameworks to a case. Write your answer first, then reveal the model answer and tick off the checklist to score yourself. Drafts save automatically.</p>
+    $app.innerHTML = `<h1>Written part practice</h1><p class="mut" style="max-width:64ch">Practice for the 90-minute written part: apply the course frameworks to a case. Write your answer first, then reveal the model answer and tick off the checklist to score yourself. Drafts save automatically. In the mocks each case question is worth 10 marks, so try the 12-minute sprint on each one.</p>
     <div class="grid2" style="margin-top:16px">${B.assignments.map(a => { const r = S.a[a.id]; return `<a class="tile" href="#assign-${a.id}">${a.badge ? `<span class="badge">${esc(a.badge)}</span>` : ''}<h3>${esc(a.title)}</h3><div class="sm mut">${a.topics.map(t => esc(lname(t))).join(' · ')}</div><div class="sm" style="margin-top:8px">${r && r.n ? `Last self-score: <b>${r.s}/${r.n}</b>` : r && r.d ? 'Draft started' : 'Not attempted'}</div></a>`; }).join('')}</div>`;
     return;
   }
@@ -504,8 +518,8 @@ function assign(id) {
   $app.innerHTML = `<p class="sm"><a href="#assign">← All assignments</a></p>
   ${a.badge ? `<span class="badge">${esc(a.badge)}</span>` : ''}<h1>${esc(a.title)}</h1>
   <div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="sm mut">Frameworks: ${a.topics.map(t => `<a href="#learn-${t}">${esc(lname(t))}</a>`).join(' · ')}</span>
-  <span class="row">${running ? `<span class="timer ${aTimer.left < 600 ? 'low' : ''}" id="atm">${fmt(aTimer.left)}</span><button class="btn s" data-act="stopATimer">Stop timer</button>` : '<button class="btn s" data-act="startATimer">Start 90-min timer</button>'}</span></div>
-  <div class="panel" style="border-color:var(--ink)"><h3>Task</h3><p style="margin:0">${esc(a.prompt)}</p></div>
+  <span class="row">${running ? `<span class="timer ${aTimer.left < aTimer.total * 0.12 ? 'low' : ''}" id="atm">${fmt(aTimer.left)}</span><button class="btn s" data-act="stopATimer">Stop timer</button>` : '<button class="btn s" data-act="sprint">12-min sprint</button><button class="btn s" data-act="startATimer">90-min timer</button>'}</span></div>
+  <div class="panel" style="border-color:var(--ink)"><h3>Task</h3><p style="margin:0;white-space:pre-line">${esc(a.prompt)}</p></div>
   <label for="draft" class="sm mut">Your answer (saved as you type)</label>
   <textarea id="draft" data-aid="${a.id}" placeholder="Structure it: define the framework, apply each step to the case, conclude with a clear verdict or recommendation.">${esc(r.d || '')}</textarea>
   <div class="row" style="margin:14px 0"><span class="sm mut" id="wc">${(r.d || '').trim().split(/\s+/).filter(Boolean).length} words</span>${shown ? '' : '<button class="btn p" data-act="reveal">Reveal model answer &amp; checklist</button>'}</div>
@@ -514,12 +528,105 @@ function assign(id) {
   <p style="margin-top:14px">Score: <b id="ascore">${(r.c || []).length}/${a.checklist.length}</b></p><button class="btn s" data-act="hideModel">Hide model answer and try again</button></div>` : ''}`;
 }
 function startATimer(id, left) {
-  clearInterval(timers.b); const prevEnd = left && aTimer.id === id ? aTimer.end : 0; aTimer = {id, left: left || 5400}; aTimer.end = prevEnd || Date.now() + aTimer.left * 1000;
+  clearInterval(timers.b); const prevEnd = left && aTimer.id === id ? aTimer.end : 0; const prevTotal = prevEnd ? aTimer.total : 0; aTimer = {id, left: left || 5400}; aTimer.end = prevEnd || Date.now() + aTimer.left * 1000; aTimer.total = prevTotal || aTimer.left;
   timers.b = setInterval(() => {
     aTimer.left = Math.round((aTimer.end - Date.now()) / 1000); const el = document.getElementById('atm');
-    if (el) { el.textContent = fmt(Math.max(0, aTimer.left)); el.classList.toggle('low', aTimer.left < 600); }
+    if (el) { el.textContent = fmt(Math.max(0, aTimer.left)); el.classList.toggle('low', aTimer.left < aTimer.total * 0.12); }
     if (aTimer.left <= 0) { clearInterval(timers.b); if (el) el.textContent = 'Time!'; }
   }, 1000);
+}
+
+/* ---------- practice exams ---------- */
+let X = null;
+function exams(id) {
+  const e = (B.exams || []).find(x => x.id === id);
+  if (!e) {
+    X = null;
+    $app.innerHTML = `<h1>Practice exams</h1><p class="mut" style="max-width:66ch">Full mock exams in the real format: a timed multiple-choice part, then case questions for the written part. Answer keys and model answers were written from your course notes.</p>
+    <div class="bgnote" style="margin:14px 0">These mocks were generated by Studocu's AI, not by your professors. A few questions use older course material (marked <span class="tag" style="margin:0">older material</span>). They're good practice for the exam format, but your notes are what counts.</div>
+    <div class="grid2">${B.exams.map(e => { const h = (S.x || {})[e.id] || []; const last = h[h.length - 1]; return `<a class="tile" href="#exams-${e.id}"><h3>${esc(e.title)}</h3><div class="sm mut">${esc(e.note)}</div><div class="sm mut">Part A: ${e.minutesA} min · Part B: ${e.long.length} case questions</div><div class="sm" style="margin-top:8px">${last ? `Last part A score: <b>${last.s}/${last.n}</b>` : 'Not attempted'}</div></a>`; }).join('')}</div>`;
+    return;
+  }
+  if (!X || X.id !== id) X = {id, stage: 'intro'};
+  if (X.stage === 'intro') {
+    $app.innerHTML = `<p class="sm"><a href="#exams">← All practice exams</a></p><h1>${esc(e.title)}</h1><p class="mut">${esc(e.note)}</p>
+    <div class="grid2" style="margin-top:16px"><div class="panel" style="margin:0"><span class="badge">Part A</span><h2>Multiple choice</h2><p>${e.mcq.length} questions · ${e.minutesA} minutes · no feedback until you submit.</p><button class="btn p" data-act="xStart">Start part A</button></div>
+    <div class="panel" style="margin:0"><span class="badge">Part B</span><h2>Case questions</h2><p>${e.long.length} questions, 10 marks each. Write, then compare with the model answer.</p><button class="btn" data-act="xPartB">Go to part B</button></div></div>`;
+    return;
+  }
+  if (X.stage === 'a') {
+    if (!timers.x) startXTimer();
+    const x = X.list[X.i], answered = X.list.filter(y => y.a !== null).length;
+    $app.innerHTML = `<div class="row" style="justify-content:space-between"><div><span class="badge">Part A · ${esc(e.title)}</span><div class="sm mut">${answered} of ${X.list.length} answered</div></div><div class="timer ${X.left < 120 ? 'low' : ''}" id="xtm">${fmt(X.left)}</div></div>
+    <div class="navgrid">${X.list.map((y, i) => `<button class="${y.a !== null ? 'a' : ''} ${i === X.i ? 'c' : ''}" data-act="xGo" data-arg="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`).join('')}</div>
+    <div class="q"><p class="stem">${esc(x.q.q)}</p>${x.q.o.map((o, i) => `<button class="opt ${x.a === i ? 'sel' : ''}" data-act="xAns" data-arg="${i}"><span class="k">${LET[i]}</span><span>${esc(o)}</span></button>`).join('')}
+    <div class="row" style="margin-top:14px"><button class="btn s" data-act="xGo" data-arg="${X.i - 1}" ${X.i ? '' : 'disabled'}>← Previous</button><button class="btn s" data-act="xGo" data-arg="${X.i + 1}" ${X.i < X.list.length - 1 ? '' : 'disabled'}>Next →</button><button class="btn p" data-act="xSubmit">Submit part A</button></div></div>`;
+    return;
+  }
+  if (X.stage === 'res') {
+    const ok = X.list.filter(y => y.a === y.q.a).length;
+    $app.innerHTML = `<p class="sm"><a href="#exams">← All practice exams</a></p><h1>Part A result</h1><div class="big">${ok}/${X.list.length}</div><p class="mut">${pct(ok, X.list.length)}% · time used ${fmt(e.minutesA * 60 - Math.max(0, X.left))}</p>
+    <div class="row" style="margin:16px 0"><button class="btn p" data-act="xPartB">Continue to part B</button><button class="btn s" data-act="xStart">Retake part A</button></div>
+    <h2>Answer key</h2>${X.list.map((y, k) => `<div class="panel"><div class="sm mut">Question ${k + 1} · ${esc(lname(y.q.t))}${y.q.old ? ' <span class="tag">older material</span>' : ''}</div><p style="font-weight:600;margin:.3em 0 .6em">${esc(y.q.q)}</p>${y.q.o.map((o, i) => `<div class="sm" style="padding:3px 0;${i === y.q.a ? 'color:var(--ok);font-weight:700' : i === y.a ? 'color:var(--bad);text-decoration:line-through' : ''}">${LET[i]}) ${esc(o)}${i === y.q.a ? ' ✓' : ''}</div>`).join('')}<p class="sm mut" style="margin:.5em 0 0">${y.a === null ? 'Not answered. ' : ''}${esc(y.q.e)}</p></div>`).join('')}`;
+    return;
+  }
+  if (X.stage === 'b') {
+    const L = e.long.map(id => B.assignments.find(a => a.id === id));
+    $app.innerHTML = `<p class="sm"><a href="#exams-${e.id}" data-act="xIntro">← ${esc(e.title)}</a></p><span class="badge">Part B</span><h1>Case questions</h1>
+    <p class="mut" style="max-width:64ch">Each question is worth 10 marks, so aim for about 12 minutes each. Open a question to write your answer; each one has a 12-minute sprint timer, a model answer and a checklist.</p>
+    ${e.case ? `<div class="panel" style="border-color:var(--ink)"><h3>The case</h3><p style="margin:0;white-space:pre-line">${esc(e.case)}</p></div>` : ''}
+    <div class="grid2">${L.map((a, k) => { const r = S.a[a.id]; return `<a class="tile" href="#assign-${a.id}"><div class="sm mut">Question ${k + 1}</div><h3>${esc(a.title)}</h3><div class="sm">${r && r.n ? `Self-score: <b>${r.s}/${r.n}</b>` : r && r.d ? 'Draft started' : 'Not attempted'}</div></a>`; }).join('')}</div>`;
+  }
+}
+function startXTimer() {
+  clearInterval(timers.x);
+  timers.x = setInterval(() => {
+    if (!X || X.stage !== 'a') return clearInterval(timers.x);
+    X.left = Math.round((X.end - Date.now()) / 1000); const el = document.getElementById('xtm');
+    if (el) { el.textContent = fmt(Math.max(0, X.left)); el.classList.toggle('low', X.left < 120); }
+    if (X.left <= 0) A.xSubmit(true);
+  }, 1000);
+}
+
+/* ---------- drills ---------- */
+let D = null;
+function drills() {
+  if (!D) {
+    $app.innerHTML = `<h1>Drills</h1><p class="mut" style="max-width:62ch">Quick, active ways to practise, especially for the written part, where you need to know each framework's steps and when to use it.</p>
+    <div class="panel"><h3>Topics</h3>${picker()}</div>
+    <div class="grid2">
+      <button class="tile dtile" data-act="dOrder"><h3>Put in order</h3><div class="sm mut">Tap the steps of a framework in the right order. ${B.orders.length} sequences.</div></button>
+      <button class="tile dtile" data-act="dFw"><h3>Which framework?</h3><div class="sm mut">Read a mini-case and pick the right tool. ${B.frameworks.length} cases.</div></button>
+      <button class="tile dtile" data-act="dMatch"><h3>Match pairs</h3><div class="sm mut">Link 5 terms to their definitions.</div></button>
+      <button class="tile dtile" data-act="dSprint"><h3>Written sprint · 12 min</h3><div class="sm mut">A random case question with a 12-minute timer, like one 10-mark exam question.</div></button>
+    </div>`;
+    return;
+  }
+  const head = (t, sub) => `<div class="row" style="justify-content:space-between;margin-bottom:10px"><div><span class="badge">${t}</span>${sub ? `<div class="sm mut">${sub}</div>` : ''}</div><button class="linkbtn" data-act="dExit">End drill</button></div>`;
+  if (D.k === 'order') {
+    const it = D.item, done = D.picked.length === it.steps.length;
+    $app.innerHTML = `<div class="focus">${head('Put in order', `Round ${D.n} · ${esc(lname(it.t))}`)}
+    <h2>${esc(it.title)}</h2><p class="sm mut">Tap the steps from first to last.</p>
+    <ol class="ordlist">${it.steps.map((s, i) => `<li class="${i < D.picked.length ? 'ok' : ''}">${i < D.picked.length ? esc(s) : '&nbsp;'}</li>`).join('')}</ol>
+    <div class="chips">${D.pool.map((s, i) => D.picked.includes(s) ? '' : `<button class="chip ochip ${D.bad === i ? 'shake' : ''}" data-act="dPick" data-arg="${i}">${esc(s)}</button>`).join('')}</div>
+    ${done ? `<div class="exp"><b class="${D.err ? 'n' : 'y'}">${D.err ? D.err + ' wrong tap' + (D.err > 1 ? 's' : '') + '.' : 'Perfect!'}</b> Read the full order once more before moving on.</div><button class="btn p" data-act="dOrder">Next sequence →</button>` : ''}</div>`;
+    return;
+  }
+  if (D.k === 'fw') {
+    const it = D.item, done = D.a !== null;
+    $app.innerHTML = `<div class="focus">${head('Which framework?', `Round ${D.n} · score ${D.score}/${D.n - (done ? 0 : 1)}`)}
+    <p class="stem">${esc(it.case)}</p>${D.opts.map((o, i) => { let cl = ''; if (done) { if (o === it.fw) cl = 'ok'; else if (i === D.a) cl = 'no'; } return `<button class="opt ${cl}" data-act="dFwAns" data-arg="${i}" ${done ? 'disabled' : ''}><span class="k">${LET[i]}</span><span>${esc(o)}</span></button>`; }).join('')}
+    ${done ? `<div class="exp"><b class="${D.opts[D.a] === it.fw ? 'y' : 'n'}">${D.opts[D.a] === it.fw ? 'Right tool.' : 'Not this one.'}</b> Review it in <a href="#learn-${it.t}">${esc(lname(it.t))}</a>.</div><button class="btn p" data-act="dFw">Next case →</button>` : ''}</div>`;
+    return;
+  }
+  if (D.k === 'match') {
+    const done = D.matched.length === D.cards.length;
+    $app.innerHTML = `<div class="focus" style="max-width:980px">${head('Match pairs', `Round ${D.n} · ${D.err} wrong`)}
+    <p class="sm mut">Tap a term, then its definition.</p>
+    <div class="match"><div>${D.cards.map((c, i) => `<button class="mt ${D.matched.includes(i) ? 'ok' : ''} ${D.sel === i ? 'sel' : ''}" data-act="dTerm" data-arg="${i}" ${D.matched.includes(i) ? 'disabled' : ''}>${esc(c.f)}</button>`).join('')}</div>
+    <div>${D.order.map(i => `<button class="mt md ${D.matched.includes(i) ? 'ok' : ''} ${D.bad === i ? 'shake' : ''}" data-act="dDef" data-arg="${i}" ${D.matched.includes(i) ? 'disabled' : ''}>${esc(D.cards[i].b)}</button>`).join('')}</div></div>
+    ${done ? `<div class="exp"><b class="${D.err ? 'n' : 'y'}">${D.err ? 'Done with ' + D.err + ' mistake' + (D.err > 1 ? 's' : '') + '.' : 'All matched, no mistakes!'}</b></div><button class="btn p" data-act="dMatch">New set →</button>` : ''}</div>`;
+  }
 }
 
 /* ---------- mistakes ---------- */
@@ -531,6 +638,22 @@ function mistakes() {
 
 /* ---------- events ---------- */
 const A = {
+  sprint() { const id = location.hash.slice(8); clearInterval(timers.b); aTimer = {id: null, left: 0}; startATimer(id, 720); route(true); },
+  xStart() { const e = B.exams.find(x => x.id === X.id); clearInterval(timers.x); timers.x = null; X = {id: e.id, stage: 'a', list: e.mcq.map(q => ({q, a: null})), i: 0, left: e.minutesA * 60, end: Date.now() + e.minutesA * 60000}; exams(e.id); },
+  xGo(i) { X.i = Math.max(0, Math.min(X.list.length - 1, +i)); exams(X.id); },
+  xAns(i) { X.list[X.i].a = +i; if (X.i < X.list.length - 1) X.i++; exams(X.id); },
+  xSubmit(force) { const left = X.list.filter(y => y.a === null).length; if (left && force !== true && !X.confirm) { X.confirm = true; const b = document.querySelector('[data-act=xSubmit]'); if (b) b.textContent = left + ' unanswered — tap again to submit'; return; } clearInterval(timers.x); timers.x = null; X.stage = 'res'; X.list.forEach((y, k) => record(QI[X.id + '-' + k], y.a === y.q.a)); S.x = S.x || {}; (S.x[X.id] = S.x[X.id] || []).push({t: Date.now(), s: X.list.filter(y => y.a === y.q.a).length, n: X.list.length}); save(); exams(X.id); window.scrollTo(0, 0); },
+  xPartB() { X.stage = 'b'; exams(X.id); window.scrollTo(0, 0); },
+  xIntro() { X.stage = 'intro'; exams(X.id); },
+  dOrder() { let p = B.orders.filter(o => picked().includes(o.t)); if (!p.length) p = B.orders; const prev = D && D.item; const cand = p.filter(o => o !== prev); const item = (cand.length ? cand : p)[Math.floor(Math.random() * (cand.length || p.length))]; D = {k: 'order', item, pool: shuffle(item.steps), picked: [], err: 0, bad: null, n: D && D.k === 'order' ? D.n + 1 : 1}; drills(); window.scrollTo(0, 0); },
+  dPick(i) { const s = D.pool[+i]; if (s === D.item.steps[D.picked.length]) { D.picked.push(s); D.bad = null; } else { D.err++; D.bad = +i; } drills(); },
+  dFw() { let p = B.frameworks.filter(f => picked().includes(f.t)); if (!p.length) p = B.frameworks; const prev = D && D.item; const cand = p.filter(f => f !== prev); const item = (cand.length ? cand : p)[Math.floor(Math.random() * (cand.length || p.length))]; const others = shuffle(B.frameworks.filter(f => f.fw !== item.fw)).slice(0, 3).map(f => f.fw); const keep = D && D.k === 'fw'; D = {k: 'fw', item, opts: shuffle([item.fw, ...others]), a: null, n: keep ? D.n + 1 : 1, score: keep ? D.score : 0}; drills(); window.scrollTo(0, 0); },
+  dFwAns(i) { if (D.a !== null) return; D.a = +i; if (D.opts[D.a] === D.item.fw) D.score++; drills(); },
+  dMatch() { let p = C.filter(c => picked().includes(c.t) && c.b.length < 120); if (p.length < 5) p = C.filter(c => c.b.length < 120); const cards = shuffle(p).slice(0, 5); D = {k: 'match', cards, order: shuffle([0, 1, 2, 3, 4]), matched: [], sel: null, err: 0, bad: null, n: D && D.k === 'match' ? D.n + 1 : 1}; drills(); window.scrollTo(0, 0); },
+  dTerm(i) { D.sel = +i; D.bad = null; drills(); },
+  dDef(i) { if (D.sel === null) return; if (+i === D.sel) { D.matched.push(+i); D.sel = null; D.bad = null; } else { D.err++; D.bad = +i; } drills(); },
+  dSprint() { let p = B.assignments; if (pick.size) { const f = p.filter(a => a.topics.some(t => pick.has(t))); if (f.length) p = f; } const a = p[Math.floor(Math.random() * p.length)]; clearInterval(timers.b); aTimer = {id: null, left: 0}; startATimer(a.id, 720); location.hash = 'assign-' + a.id; },
+  dExit() { D = null; drills(); },
   toggleRead(p) { S.r = S.r || {}; S.r[p] = S.r[p] ? 0 : 1; save(); route(true); },
   flipDef(_, el) { el.classList.toggle('open'); },
   revealAll() { document.querySelectorAll('.dt').forEach(d => d.classList.add('open')); },
