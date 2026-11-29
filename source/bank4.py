@@ -217,7 +217,7 @@ T.append({
 })
 
 T.append({
-"id": "green", "title": "Guest lecture: Green Srl", "part": "Guest", "date": "04/11",
+"id": "green", "title": "Guest lecture: Green Srl", "part": "Guest", "date": "29/10",
 "summary": [
  "Twin transition: digital and energy transitions are interdependent; treating them separately is a cultural fallacy. Goals: security, continuity, resilience.",
  "Challenges: data-centre energy demand, geopolitical risk (imports), sovereignty (digital independence needs energy, compute, connectivity, cooling).",
@@ -255,7 +255,7 @@ T.append({
 })
 
 T.append({
-"id": "antifragile", "title": "Guest lecture: Antifragile professional", "part": "Guest", "date": "06/11",
+"id": "antifragile", "title": "Guest lecture: Antifragile professional", "part": "Guest", "date": "05/11",
 "summary": [
  "Luciano Cantoni (executive coach, ex-Google 17 years). Expectation gap: clear instructions vs competing priorities; frequent feedback vs limited attention; individual vs interdependent results.",
  "Five forces redefining work: AI & automation, hybrid work, continuous feedback, well-being & purpose, belonging & diversity. Success = knowledge + judgment + relationships.",

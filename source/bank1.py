@@ -2,7 +2,7 @@
 T = []
 
 T.append({
-"id": "foundations", "title": "Digital foundations", "part": "I", "date": "16/09",
+"id": "foundations", "title": "Digital foundations", "part": "I", "date": "17/09",
 "summary": [
  "Four technological layers: Energy (foundation) → Hardware (physical) → Telecommunications (connectivity) → Software (abstract).",
  "Without telecommunications computing is local; connectivity makes it global and collaborative.",
@@ -95,7 +95,7 @@ T.append({
 })
 
 T.append({
-"id": "google", "title": "Guest lecture: Google & Google Cloud", "part": "Guest", "date": "Guest",
+"id": "google", "title": "Guest lecture: Google & Google Cloud", "part": "Guest", "date": "24/09",
 "summary": [
  "Italian digital examples: Bending Spoons (apps, Milan), Scalapay (fintech/payments), Prima (digital insurance), YOOX (online luxury), iGenius (enterprise AI).",
  "Alphabet = core Google + AI + Cloud + Other Bets + investments (Waymo, Nest, Google X, DeepMind, GV, Anthropic investment) → portfolio diversification.",
