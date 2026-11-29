@@ -463,7 +463,7 @@ function mock() {
     const hist = S.m.slice(-6).reverse();
     $app.innerHTML = `<h1>Mock exam</h1><p class="mut" style="max-width:62ch">Same shape as the real written exam: a 30-minute multiple-choice part, then a 90-minute written assignment. No feedback until you submit.</p>
     <div class="grid2" style="margin-top:18px">
-      <div class="panel" style="margin:0"><span class="badge">Part A · 20%</span><h2>Multiple choice</h2><p>30 questions drawn from every topic, 30 minutes.</p><button class="btn p" data-act="startMock">Start part A</button></div>
+      <div class="panel" style="margin:0"><span class="badge">Part A · 20%</span><h2>Multiple choice</h2><p>Same rules as the real exam: <b>40 questions, 30 minutes, one at a time, no going back</b>. Click Continue to save each answer. You need <b>20/40</b> to pass. Wrong answers cost nothing, so always answer.</p><button class="btn p" data-act="startMock">Start part A</button></div>
       <div class="panel" style="margin:0"><span class="badge">Part B · 50%</span><h2>Assignment</h2><p>A random case, 90 minutes. Write your answer, then compare with the model answer and score yourself.</p><button class="btn p" data-act="startMockB">Start part B</button></div>
     </div>
     ${hist.length ? `<h3 style="margin-top:26px">Recent part A scores</h3><div class="bars">${hist.map(m => `<div class="bar"><span>${new Date(m.t).toLocaleDateString(undefined, {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</span><span class="tr"><i style="width:${pct(m.s, m.n)}%"></i></span><span class="pc">${m.s}/${m.n}</span></div>`).join('')}</div>` : ''}`;
@@ -472,7 +472,7 @@ function mock() {
   if (s.done) {
     const ok = s.list.filter(x => x.a === x.q.c).length;
     const by = {}; s.list.forEach(x => { by[x.q.t] = by[x.q.t] || [0, 0]; by[x.q.t][1]++; if (x.a === x.q.c) by[x.q.t][0]++; });
-    $app.innerHTML = `<h1>Part A result</h1><div class="big">${ok}/${s.list.length}</div><p class="mut">${pct(ok, s.list.length)}% · time used ${fmt(1800 - s.left)}</p>
+    $app.innerHTML = `<h1>Part A result</h1><div class="big">${ok}/${s.list.length}</div><div class="exp" style="max-width:520px"><b class="${ok >= 20 ? 'y' : 'n'}">${ok >= 20 ? 'Passed' : 'Not passed yet'}</b> ${ok >= 20 ? 'You reached the 20/40 needed to continue to part B.' : 'In the real exam you need 20/40 to continue to part B. Review the questions below and try again.'}</div><p class="mut">${pct(ok, s.list.length)}% · time used ${fmt(1800 - Math.max(0, s.left))}</p>
     <div class="row" style="margin:16px 0"><button class="btn p" data-act="startMockB">Continue to part B</button><button class="btn" data-act="newMock">Back to mock exams</button></div>
     <h2>By topic</h2><div class="bars">${Object.entries(by).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).map(([t, v]) => `<a class="bar" href="#learn-${t}"><span><span class="ln">${TOP[t].n}</span>${esc(TOP[t].title)}</span><span class="tr"><i style="width:${pct(v[0], v[1])}%"></i></span><span class="pc">${v[0]}/${v[1]}</span></a>`).join('')}</div>
     <h2 style="margin-top:26px">Questions you missed</h2>${s.list.filter(x => x.a !== x.q.c).map(x => reviewItem(x.q, x.a ?? '(no answer)')).join('') || '<p>None — excellent.</p>'}`;
@@ -480,11 +480,11 @@ function mock() {
   }
   if (!timers.a) startMockTimer();
   const x = s.list[s.i], q = x.q, answered = s.list.filter(y => y.a !== null).length;
-  $app.innerHTML = `<div class="row" style="justify-content:space-between"><div><span class="badge">Part A</span><div class="sm mut">${answered} of ${s.list.length} answered</div></div><div class="timer ${s.left < 300 ? 'low' : ''}" id="tm">${fmt(s.left)}</div></div>
-  <div class="navgrid">${s.list.map((y, i) => `<button class="${y.a !== null ? 'a' : ''} ${i === s.i ? 'c' : ''}" data-act="goQ" data-arg="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`).join('')}</div>
+  $app.innerHTML = `<div class="row" style="justify-content:space-between"><div><span class="badge">Part A</span><div class="sm mut">Question ${s.i + 1} of ${s.list.length} · no going back</div></div><div class="timer ${s.left < 300 ? 'low' : ''}" id="tm">${fmt(s.left)}</div></div>
+  <div class="prog" style="margin-top:14px"><i style="width:${pct(s.i, s.list.length)}%"></i></div>
   <div class="q"><p class="stem">${q.type === 'tf' ? '<span class="tag" style="margin:0 8px 0 0">True or false</span>' : ''}${esc(q.q)}</p>
   ${x.o.map((o, i) => `<button class="opt ${x.a === o ? 'sel' : ''}" data-act="mockAns" data-arg="${i}"><span class="k">${LET[i]}</span><span>${esc(o)}</span></button>`).join('')}
-  <div class="row" style="margin-top:14px"><button class="btn s" data-act="goQ" data-arg="${s.i - 1}" ${s.i ? '' : 'disabled'}>← Previous</button><button class="btn s" data-act="goQ" data-arg="${s.i + 1}" ${s.i < s.list.length - 1 ? '' : 'disabled'}>Next →</button><button class="btn p" data-act="submitMock">Submit part A</button></div></div>`;
+  <div class="row" style="margin-top:14px"><button class="btn p" data-act="mockNext">${s.i < s.list.length - 1 ? 'Continue →' : 'Continue and finish'}</button>${x.a === null ? '<span class="sm mut">No answer selected. It will count as wrong, so guess if unsure.</span>' : ''}</div></div>`;
 }
 function startMockTimer() {
   clearInterval(timers.a);
@@ -679,12 +679,13 @@ const A = {
   retryMistakes() { startQuiz(shuffle(Q.filter(q => S.q[q.id] && !S.q[q.id][2]))); },
   startMock() {
     const mc = shuffle(Q.filter(q => q.type === 'mcq')), tf = shuffle(Q.filter(q => q.type === 'tf'));
-    const list = shuffle(mc.slice(0, 25).concat(tf.slice(0, 5)));
+    const list = shuffle(mc.slice(0, 36).concat(tf.slice(0, 4)));
     sess.mock = {list: list.map(q => ({q, o: q.type === 'tf' ? q.o : shuffle(q.o), a: null})), i: 0, left: 1800, end: Date.now() + 1800e3, done: false};
     mock(); startMockTimer();
   },
   goQ(i) { sess.mock.i = Math.max(0, Math.min(sess.mock.list.length - 1, +i)); mock(); },
-  mockAns(i) { const s = sess.mock, x = s.list[s.i]; x.a = x.o[+i]; if (s.i < s.list.length - 1) s.i++; mock(); },
+  mockAns(i) { const s = sess.mock, x = s.list[s.i]; x.a = x.o[+i]; mock(); },
+  mockNext() { const s = sess.mock; if (s.i < s.list.length - 1) { s.i++; mock(); } else submitMock(); },
   submitMock() { const s = sess.mock, left = s.list.filter(x => x.a === null).length; if (left && !s.confirm) { s.confirm = true; const b = document.querySelector('[data-act=submitMock]'); b.textContent = `${left} unanswered — tap again to submit`; return; } submitMock(); },
   newMock() { sess.mock = null; mock(); },
   startMockB() { const a = B.assignments[Math.floor(Math.random() * B.assignments.length)]; startATimer(a.id); location.hash = 'assign-' + a.id; },
